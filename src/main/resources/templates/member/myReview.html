@@ -119,6 +119,41 @@
             color: #0066cc;
             font-weight: 500;
         }
+
+        .pagination-wrap {
+            display: flex;
+            justify-content: center;
+            margin-top: 28px;
+        }
+
+        .pagination {
+            gap: 6px;
+        }
+
+        .page-link {
+            border: 1px solid #d2d2d7;
+            border-radius: 8px !important;
+            color: #1d1d1f;
+            background-color: #ffffff;
+            min-width: 36px;
+            text-align: center;
+        }
+
+        .page-link:hover {
+            background-color: #f5f5f7;
+            color: #0066cc;
+        }
+
+        .page-item.active .page-link {
+            background-color: #1d1d1f;
+            border-color: #1d1d1f;
+            color: #ffffff;
+        }
+
+        .page-item.disabled .page-link {
+            color: #86868b;
+            background-color: #ffffff;
+        }
     </style>
 </head>
 
@@ -139,26 +174,95 @@
     </div>
 
     <div class="review-section">
-        <div th:if="${myReviews == null or myReviews.isEmpty()}" class="review-empty">
+
+        <div th:if="${myReviews == null or myReviews.isEmpty()}"
+             class="review-empty">
             작성한 리뷰가 없습니다
         </div>
 
-        <div th:if="${myReviews != null and !myReviews.isEmpty()}" class="review-list">
+        <div th:if="${myReviews != null and !myReviews.isEmpty()}"
+             class="review-list">
+
             <a th:each="review : ${myReviews}"
                th:href="@{/shop/item/{itemId}/review/{reviewId}(itemId=${review.item.id}, reviewId=${review.id})}"
                class="review-card">
 
                 <div class="review-info">
-                    <div class="review-title" th:text="${review.title}">리뷰 제목</div>
-                    <div class="review-meta">
-                        <span>ID: <span th:text="${review.id}">1</span></span>
-                        <span>•</span>
-                        <span class="review-item-name" th:text="${review.item.name}">상품명</span>
+
+                    <div class="review-title"
+                         th:text="${review.title}">
+                        리뷰 제목
                     </div>
+
+                    <div class="review-meta">
+
+                    <span>
+                        ID:
+                        <span th:text="${review.id}">1</span>
+                    </span>
+
+                        <span>•</span>
+
+                        <span class="review-item-name"
+                              th:text="${review.item.name}">
+                        상품명
+                    </span>
+
+                    </div>
+
                 </div>
 
             </a>
+
         </div>
+
+        <!-- 페이지네이션 -->
+        <div th:if="${myReviews != null and myReviews.totalPages > 1}"
+             class="pagination-wrap">
+
+            <nav>
+                <ul class="pagination mb-0">
+
+                    <!-- 이전 -->
+                    <li class="page-item"
+                        th:classappend="${myReviews.first} ? 'disabled'">
+
+                        <a class="page-link"
+                           th:href="@{/member/my-review(page=${myReviews.number - 1})}">
+                            &lsaquo;
+                        </a>
+
+                    </li>
+
+                    <!-- 페이지 번호 -->
+                    <li th:each="pageNum : ${#numbers.sequence(0, myReviews.totalPages - 1)}"
+                        class="page-item"
+                        th:classappend="${pageNum == myReviews.number} ? 'active'">
+
+                        <a class="page-link"
+                           th:href="@{/member/my-review(page=${pageNum})}"
+                           th:text="${pageNum + 1}">
+                            1
+                        </a>
+
+                    </li>
+
+                    <!-- 다음 -->
+                    <li class="page-item"
+                        th:classappend="${myReviews.last} ? 'disabled'">
+
+                        <a class="page-link"
+                           th:href="@{/member/my-review(page=${myReviews.number + 1})}">
+                            &rsaquo;
+                        </a>
+
+                    </li>
+
+                </ul>
+            </nav>
+
+        </div>
+
     </div>
 
 </div>
