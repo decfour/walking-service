@@ -1,0 +1,22 @@
+package com.kdj.walking.web.controller;
+
+import com.kdj.walking.web.file.FileStore;
+import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+@Controller
+@RequiredArgsConstructor
+public class FileController {
+    private final FileStore fileStore;
+
+    @ResponseBody
+    @GetMapping("/images/{fileName}")
+    public Resource downloadImage(@PathVariable String fileName) {
+        return new FileSystemResource(fileStore.getFullPath(fileName));
+    }
+}

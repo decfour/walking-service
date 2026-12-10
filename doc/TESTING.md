@@ -21,7 +21,7 @@
 .\gradlew.bat test --tests '*WalkCourseRatingServiceTest'
 ```
 
-`MyServiceTest`, `PostConcurrencyTest`, `PurchaseConcurrencyTest`는 실제 MySQL `commerce_test`를 사용하는 통합 테스트입니다. 접속 설정은 `src/test/resources/application.properties`에 있습니다. 동시성 테스트는 테스트 DB 데이터를 정리하므로 운영 DB로 연결하지 않습니다.
+`MyServiceTest`, `PostConcurrencyTest`, `PurchaseConcurrencyTest`는 실제 MySQL `walking_test`를 사용하는 통합 테스트입니다. 접속 설정은 `src/test/resources/application.properties`에 있습니다. 동시성 테스트는 테스트 DB 데이터를 정리하므로 운영 DB로 연결하지 않습니다.
 
 기존 스키마에서 실행한다면 별점 테이블 생성 후 [별점 마이그레이션](../scripts/sql/migrate-course-rating-count.sql)을 **테스트 DB에도** 적용합니다. Hibernate의 `ddl-auto=update`는 삭제된 `like_count` 칼럼을 자동 제거하지 않습니다.
 

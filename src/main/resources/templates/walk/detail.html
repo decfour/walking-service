@@ -32,7 +32,7 @@
                 <div class="dropdown"
                      th:if="${loginMember != null and (
                          (course.creator != null and course.creator.id == loginMember.id) or
-                         loginMember.memberType == T(com.kdj.commerce.domain.member.MemberType).ADMIN
+                         loginMember.memberType == T(com.kdj.walking.domain.member.MemberType).ADMIN
                      )}">
                     <button class="btn-menu" type="button"
                             data-bs-toggle="dropdown" aria-expanded="false">
@@ -116,7 +116,7 @@
                     </button>
 
                     <ul class="dropdown-menu dropdown-menu-end menu">
-                        <li th:each="tagEnum : ${T(com.kdj.commerce.domain.walk.WalkTag).values()}">
+                        <li th:each="tagEnum : ${T(com.kdj.walking.domain.walk.WalkTag).values()}">
                             <button type="button"
                                     class="dropdown-item"
                                     th:onclick="addTag([[${tagEnum.name()}]])"

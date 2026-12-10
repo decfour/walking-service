@@ -1,0 +1,69 @@
+package com.kdj.walking.web.controller;
+
+import com.kdj.walking.domain.member.Member;
+import com.kdj.walking.exception.GlobalExceptionHandler;
+import com.kdj.walking.exception.InvalidRequestException;
+import com.kdj.walking.exception.PermissionDeniedException;
+import com.kdj.walking.service.CartService;
+import com.kdj.walking.service.ItemService;
+import com.kdj.walking.service.PurchaseService;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.core.MethodParameter;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.bind.support.WebDataBinderFactory;
+import org.springframework.web.context.request.NativeWebRequest;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.method.support.ModelAndViewContainer;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+class PurchaseControllerTest {
+    @Test
+    @DisplayName("지원하지 않는 주문 유형으로 주문을 만들 수 없다")
+    void unknownPurchaseTypeDoesNotFallBackToCartOrder() {
+        PurchaseService service = mock(PurchaseService.class);
+        CartService carts = mock(CartService.class);
+        PurchaseController controller = new PurchaseController(service, carts, mock(ItemService.class));
+
+        assertThatThrownBy(() -> controller.createPurchase(mock(Member.class), "INVALID",
+                null, null, "name", "address"))
+                .isInstanceOf(InvalidRequestException.class);
+        verifyNoInteractions(service, carts);
+    }
+
+    @Test
+    @DisplayName("주문 권한이 없으면 403으로 응답한다")
+    void permissionDeniedByServiceReturnsForbidden() throws Exception {
+        PurchaseService service = mock(PurchaseService.class);
+        Member member = mock(Member.class);
+        when(member.getId()).thenReturn(2L);
+        doThrow(new PermissionDeniedException("본인의 주문만 취소할 수 있습니다."))
+                .when(service).cancel(10L, 2L);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new PurchaseController(
+                        service, mock(CartService.class), mock(ItemService.class)))
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .setCustomArgumentResolvers(new HandlerMethodArgumentResolver() {
+                    @Override
+                    public boolean supportsParameter(MethodParameter parameter) {
+                        return parameter.getParameterType() == Member.class;
+                    }
+
+                    @Override
+                    public Object resolveArgument(MethodParameter parameter, ModelAndViewContainer container,
+                                                  NativeWebRequest request, WebDataBinderFactory factory) {
+                        return member;
+                    }
+                }).build();
+
+        mvc.perform(post("/order/10/cancel"))
+                .andExpect(status().isForbidden())
+                .andExpect(view().name("error/4xx"));
+        verify(service).cancel(10L, 2L);
+        verify(service, never()).findById(anyLong());
+    }
+}

@@ -1,0 +1,50 @@
+package com.kdj.walking.domain.community;
+
+import com.kdj.walking.domain.member.Member;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Post {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(length = 30, nullable = false)
+    private String title;
+
+    @Lob
+    @Column(length = 500, nullable = false)
+    private String content;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "creator_id", nullable = false)
+    private Member creator;
+
+    private int viewCount;
+    private int likeCount;
+
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    public static Post create(String title, String content, Member member) {
+        Post post = new Post();
+        post.title = title;
+        post.content = content;
+        post.creator = member;
+        post.viewCount = 0;
+        post.likeCount = 0;
+
+        return post;
+    }
+
+    public void update(String title, String content) {
+        this.title = title;
+        this.content = content;
+    }
+}

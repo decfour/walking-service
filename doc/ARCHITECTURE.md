@@ -71,7 +71,7 @@ flowchart TB
 ## 코드 구조
 
 ```text
-src/main/java/com/kdj/commerce/
+src/main/java/com/kdj/walking/
 ├── config/             Security · MVC · WebSocket 설정
 ├── web/
 │   ├── controller/     HTTP 및 STOMP 진입점
