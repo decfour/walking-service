@@ -149,7 +149,6 @@ Content-Type: application/json
 - 잘못된 점수는 `400`, 본인 코스 평가는 `409`, 없는 코스는 `404`입니다. 컨트롤러에 로그인 정보가 없으면 `401`이며, 인증 쿠키가 없는 요청은 보안 필터에서 먼저 `302`로 로그인 화면에 이동합니다.
 - `walk_course_rating`의 `(course_id, member_id)`는 유일합니다. `walk_course.rating_count`는 최초 평가 시 증가하고 취소 시 감소하며 점수 수정 시 유지됩니다. 평가는 코스 잠금 안에서 같은 트랜잭션으로 처리합니다.
 - `averageRating`은 DB 칼럼이 아니라 Hibernate `@Formula`로 코스를 읽을 때 계산하는 평균입니다. 평균이 없으면 0을 반환하며, 이미 로딩한 엔티티의 값은 별점 변경 직후 자동 갱신되지 않습니다.
-- 기존 DB의 추천 테이블·칼럼 정리 및 평가 수 보정은 [마이그레이션 SQL](../scripts/sql/migrate-course-rating-count.sql)을 사용합니다. 별점 테이블이 생성된 DB에서 애플리케이션 쓰기를 중단한 상태로 실행합니다.
 - `POST /walk/course/{id}/tag`: JSON `{"tag":"NATURE"}`를 전달합니다. 성공 시 `200`이며 본문은 없습니다. 잘못된 태그 코드는 `400`, 중복 태그는 `409`입니다.
 - 태그 코드: `NATURE`, `CITY`, `QUIET`, `HOT`, `NIGHT`, `MORNING`, `LONG_DISTANCE`, `SHORT_DISTANCE`, `LOVE`, `PET`, `FAMILY`.
 
